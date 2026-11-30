@@ -63,3 +63,17 @@ go test ./...
 go vet ./...
 go test -race ./...
 ```
+
+## CI/CD
+
+Chaque pull request est vérifiée automatiquement par GitHub Actions
+(`.github/workflows/ci.yml`) :
+
+- **lint** : `golangci-lint` (config commune à tous les repos Go dans `.golangci.yml`) ;
+- **test** : `go build`, `go vet` et tous les tests unitaires (`go test -race`) sur
+  Go 1.22, la version minimale supportée par la bibliothèque.
+
+Cette lib est utilisée par plusieurs services (security, social…) : une régression
+ici les casse tous, d'où le blocage du merge si un check est rouge. Détails dans
+[docs/PIPELINE.md](docs/PIPELINE.md).
+

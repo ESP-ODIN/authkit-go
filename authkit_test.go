@@ -69,7 +69,7 @@ func TestMiddleware(t *testing.T) {
 	var fetches atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fetches.Add(1)
-		json.NewEncoder(w).Encode(map[string]any{"keys": []any{jwk(key, "key-1")}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"keys": []any{jwk(key, "key-1")}})
 	}))
 	defer server.Close()
 	a := newAuth(t, server)
@@ -174,7 +174,7 @@ func TestConcurrentCacheAndRotation(t *testing.T) {
 		if rotation.Load() {
 			keys = append(keys, jwk(rotated, "new"))
 		}
-		json.NewEncoder(w).Encode(map[string]any{"keys": keys})
+		_ = json.NewEncoder(w).Encode(map[string]any{"keys": keys})
 	}))
 	defer server.Close()
 	a := newAuth(t, server)
@@ -258,7 +258,7 @@ func TestInvalidJWKS(t *testing.T) {
 		"weak modulus": bad("n", "Aw"), "even exponent": bad("e", "Ag"),
 	} {
 		t.Run(name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(body)) }))
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(body)) }))
 			defer server.Close()
 			a := newAuth(t, server)
 			if _, err := a.verify(context.Background(), signed(t, validClaims(), "key", jwt.SigningMethodRS256, key)); err == nil {
@@ -275,10 +275,10 @@ func TestFetchFailurePreservesCache(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		if fail.Load() {
-			http.Error(w, "private detail", 503)
+			http.Error(w, "private detail", http.StatusServiceUnavailable)
 			return
 		}
-		json.NewEncoder(w).Encode(map[string]any{"keys": []any{jwk(key, "key")}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"keys": []any{jwk(key, "key")}})
 	}))
 	defer server.Close()
 	a := newAuth(t, server)
