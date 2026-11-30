@@ -87,7 +87,7 @@ func (c *keyCache) fetch(ctx context.Context) (map[string]*rsa.PublicKey, error)
 	if err != nil {
 		return nil, fmt.Errorf("authkit: fetch JWKS: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("authkit: JWKS HTTP status %d", resp.StatusCode)
 	}
